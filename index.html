@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>CPU Scheduling Simulator | Premium Edition</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --primary: #00f5ff;
+    --secondary: #ff00c8;
+    --bg-gradient-1: #0f172a;
+    --bg-gradient-2: #1e1b4b;
+    --bg-gradient-3: #000428;
+    --glass-bg: rgba(255, 255, 255, 0.03);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: var(--bg-gradient-1); }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--primary), var(--secondary)); border-radius: 10px; }
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(-45deg, var(--bg-gradient-1), var(--bg-gradient-2), var(--bg-gradient-3), #004e92);
+    background-size: 400% 400%;
+    animation: gradientBG 15s ease infinite;
+    padding: 40px 20px;
+    color: var(--text-main);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+@keyframes gradientBG {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Premium Glassmorphism Container */
+.container {
+    width: 100%;
+    max-width: 1100px;
+    background: var(--glass-bg);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--glass-border);
+    padding: 40px;
+    border-radius: 30px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+    animation: slideUp 0.8s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+h1 {
+    text-align: center;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 40px;
+    letter-spacing: 2px;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0px 0px 20px rgba(0, 245, 255, 0.2);
+}
+
+h3 {
+    font-weight: 500;
+    margin-bottom: 15px;
+    color: var(--primary);
+    letter-spacing: 1px;
+}
+
+h4 {
+    margin-top: 20px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+.section {
+    background: rgba(0, 0, 0, 0.2);
+    padding: 25px;
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    margin-bottom: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.section:hover {
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+/* Modern Inputs & Selects */
+input, select {
+    padding: 12px 18px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-main);
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.3s ease;
+    flex: 1;
+    min-width: 120px;
+}
+
+input:focus, select:focus {
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 15px rgba(0, 245, 255, 0.2);
+}
+
+select option {
+    background: var(--bg-gradient-1);
+    color: white;
+}
+
+/* Premium Buttons */
+button {
+    padding: 12px 28px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: white;
+    font-weight: 600;
+    font-family: 'Orbitron', sans-serif;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    text-transform: uppercase;
+    font-size: 0.9rem;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(255, 0, 200, 0.3);
+}
+
+button:active {
+    transform: translateY(1px);
+}
+
+/* Sleek Tables */
+table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin-top: 15px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 15px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+}
+
+th, td {
+    padding: 16px;
+    text-align: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+th {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--primary);
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+
+tr:last-child td {
+    border-bottom: none;
+}
+
+tr:hover td {
+    background: rgba(255, 255, 255, 0.03);
+}
+
+/* Dynamic Sections */
+#selection, #output {
+    margin-top: 30px;
+    animation: fadeIn 0.6s ease;
+}
+
+/* Upgraded Gantt Chart */
+#gantt {
+    margin-top: 30px;
+    padding: 25px;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    border: 1px solid var(--glass-border);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.gantt-box {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 12px 20px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(0, 245, 255, 0.1), rgba(255, 0, 200, 0.1));
+    border: 1px solid var(--primary);
+    font-weight: 500;
+    font-size: 0.9rem;
+    animation: scaleIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    position: relative;
+    min-width: 80px;
+}
+
+.idle {
+    background: rgba(255, 77, 77, 0.1);
+    border-color: #ff4d4d;
+    color: #ff4d4d;
+}
+
+@keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.highlight {
+    color: var(--secondary);
+    font-weight: 600;
+    background: rgba(255, 0, 200, 0.1);
+    padding: 2px 8px;
+    border-radius: 5px;
+}
+
+.footer {
+    text-align: center;
+    margin-top: 50px;
+    padding-top: 20px;
+    border-top: 1px solid var(--glass-border);
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+}
+
+/* Responsive Design */
+@media(max-width: 768px) {
+    .container { padding: 25px; }
+    h1 { font-size: 2rem; }
+    .section { flex-direction: column; align-items: stretch; }
+    input, select, button { width: 100%; margin: 5px 0; }
+    .gantt-box { flex: 1 1 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<h1>CPU Scheduling Simulator 🚀</h1>
+
+<div class="section">
+    <h3>Add Process</h3>
+    PID <input type="text" id="pid" placeholder="e.g. P1">
+    Arrival Time <input type="number" id="at" placeholder="0">
+    Burst Time <input type="number" id="bt" placeholder="1">
+    <button onclick="addProcess()">Add</button>
+</div>
+
+<div class="section">
+    <h3>Select Algorithm</h3>
+    <select id="algo">
+        <option value="FCFS">FCFS</option>
+        <option value="SJF">SJF (Non-Preemptive)</option>
+    </select>
+    <button onclick="simulate()">Simulate</button>
+</div>
+
+<h3>Process List</h3>
+<table id="processTable">
+    <tr><th>PID</th><th>AT</th><th>BT</th></tr>
+</table>
+
+<div id="selection"></div>
+<div id="output"></div>
+<div id="gantt"></div>
+
+<div class="footer">
+    © 2026 Devis | Amal Jyothi College of Engineering
+</div>
+
+</div>
+
+<script>
+let processes=[];
+
+function addProcess(){
+    let pid=document.getElementById("pid").value.trim();
+    let at=parseInt(document.getElementById("at").value);
+    let bt=parseInt(document.getElementById("bt").value);
+
+    if(pid==""||isNaN(at)||isNaN(bt)||at<0||bt<=0){
+        alert("Enter valid inputs!");
+        return;
+    }
+
+    processes.push({pid,at,bt});
+
+    let row=document.getElementById("processTable").insertRow();
+    row.insertCell(0).innerHTML=pid;
+    row.insertCell(1).innerHTML=at;
+    row.insertCell(2).innerHTML=bt;
+
+    document.getElementById("pid").value="";
+    document.getElementById("at").value="";
+    document.getElementById("bt").value="";
+}
+
+function simulate(){
+    if(processes.length==0){
+        alert("Add processes first!");
+        return;
+    }
+
+    let algo=document.getElementById("algo").value;
+    let time=0,completed=0,n=processes.length;
+    let done=new Array(n).fill(false);
+    let proc=JSON.parse(JSON.stringify(processes));
+    let result=[];
+    let ganttHTML="<h3>Gantt Chart</h3><div style='display:flex; flex-wrap:wrap; gap:8px;'>";
+    let selectionHTML="<h3>SJF Dynamic Selection</h3>";
+
+    if(algo==="FCFS"){
+        proc.sort((a,b)=>a.at-b.at);
+    }
+
+    while(completed<n){
+        let idx=-1;
+
+        if(algo==="SJF"){
+            let min=9999;
+            for(let i=0;i<n;i++){
+                if(!done[i]&&proc[i].at<=time){
+                    if(proc[i].bt<min){
+                        min=proc[i].bt;
+                        idx=i;
+                    }
+                }
+            }
+        }else{
+            for(let i=0;i<n;i++){
+                if(!done[i]){
+                    idx=i;
+                    break;
+                }
+            }
+        }
+
+        if(idx==-1){
+            ganttHTML+="<div class='gantt-box idle'>Idle<br>"+time+" - "+(time+1)+"</div>";
+            time++;
+            continue;
+        }
+
+        if(algo==="SJF"){
+            selectionHTML+="<p style='margin-bottom:8px; font-size:0.9rem;'>Time "+time+" → <span class='highlight'>"+proc[idx].pid+"</span> selected (BT="+proc[idx].bt+")</p>";
+        }
+
+        let start=time;
+        let ct=time+proc[idx].bt;
+        let tat=ct-proc[idx].at;
+        let wt=tat-proc[idx].bt;
+
+        result.push({pid:proc[idx].pid,at:proc[idx].at,bt:proc[idx].bt,wt:wt,tat:tat,start:start,end:ct});
+
+        ganttHTML+="<div class='gantt-box'><span style='color:var(--primary); font-weight:700;'>"+proc[idx].pid+"</span><span style='font-size:0.8rem; color:var(--text-muted);'>"+start+" - "+ct+"</span></div>";
+
+        time=ct;
+        done[idx]=true;
+        completed++;
+    }
+    
+    ganttHTML+="</div>";
+
+    let totalWT=0;
+    let outputHTML="<h3>Results</h3>";
+    outputHTML+="<table><tr><th>PID</th><th>AT</th><th>BT</th><th>WT</th><th>TAT</th></tr>";
+
+    result.forEach(p=>{
+        totalWT+=p.wt;
+        outputHTML+="<tr><td>"+p.pid+"</td><td>"+p.at+"</td><td>"+p.bt+"</td><td>"+p.wt+"</td><td>"+p.tat+"</td></tr>";
+    });
+
+    outputHTML+="</table>";
+    outputHTML+="<h4>Average Waiting Time = <span style='color:var(--primary)'>"+(totalWT/n).toFixed(2)+"</span></h4>";
+
+    document.getElementById("output").innerHTML=outputHTML;
+    document.getElementById("gantt").innerHTML=ganttHTML;
+    document.getElementById("selection").innerHTML=(algo==="SJF")?selectionHTML:"";
+}
+</script>
+
+</body>
+</html>
